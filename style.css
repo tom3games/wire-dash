@@ -159,3 +159,11 @@ html[lang=en] .logo{font-family:var(--num);font-size:min(14vw,60px);letter-spaci
 .homeIcon{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:5;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.92);border-radius:22px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .homeIcon svg{width:24px;height:24px}
 .homeIcon:active{transform:scale(.94)}
+
+.pickRow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.pickRow .pick{flex:1;min-width:0;margin:0}
+#btnHow{flex:0 0 44px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#btnHow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-height:720px) and (orientation:portrait){#title .foot{margin-top:4px}}
+@media (max-height:720px) and (orientation:portrait){#title{padding-bottom:max(8px,calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 8px))}}
+@media (max-height:720px) and (orientation:portrait){#title .plate{min-height:46px;padding:4px 12px 4px 8px}#title .courses{gap:5px}}

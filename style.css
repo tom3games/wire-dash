@@ -151,3 +151,11 @@ html[lang=en] .logo{font-family:var(--num);font-size:min(14vw,60px);letter-spaci
 
 /* 2026-11-28 背の低い画面（X のアプリの中）で広告を出す時だけ横丁が html に tm-adlift を付ける。伝票（flex:1 で縮む）の分を詰めて広告の場所を作る */
 .tm-adlift #result{gap:4px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 6px)}
+.result-actions{flex-direction:column;gap:8px}
+.rr{display:flex;gap:10px;align-items:stretch;justify-content:center}
+.xsq{flex:none;display:flex;align-items:center;justify-content:center;width:50px;background:#16263a;border-radius:8px;box-shadow:0 4px 0 #0b1522,0 8px 20px rgba(0,0,0,.25)}
+.xsq svg{width:22px;height:22px}
+.xsq:active{transform:translateY(3px);box-shadow:0 1px 0 #0b1522}
+.homeIcon{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:5;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.92);border-radius:22px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.homeIcon svg{width:24px;height:24px}
+.homeIcon:active{transform:scale(.94)}

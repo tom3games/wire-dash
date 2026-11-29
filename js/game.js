@@ -111,6 +111,7 @@ document.body.classList.toggle('is-touch', touchMode)
 function applyLang() {
   document.documentElement.lang = lang
   for (const el of document.querySelectorAll('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v }
+  $('btnTitle').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : 'Title'); $('btnPost').setAttribute('aria-label', t('post'))
   $('howList').innerHTML = t('howItems').map((s, i) => `<li data-n="${i + 1}"><span>${s}</span></li>`).join('')
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
@@ -503,7 +504,6 @@ function showResult() {
   if (window.TM) TM.end(s.score, end === 'clear')
 }
 $('btnPost').addEventListener('click', () => { if (window.TM) TM.share('x') })
-$('btnSave').onclick = () => { if (window.TM) TM.share('save'); $('slip').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'wire-dash-record.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }) }
 $('btnAgain').onclick = () => startHeist(course)
 $('btnNext').onclick = () => startHeist(course + 1)
 $('btnRetry').onclick = () => { setPause(false); startHeist(course) }

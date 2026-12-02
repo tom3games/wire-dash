@@ -16,6 +16,8 @@ const WALLS = {
   iron: ['corrugated_iron', 1.12]
 }
 
+// 韓国語で開いた時は看板も韓国語（3D は一度だけ作るので開いた時の言語。2026-12-02）
+const KO = (ja, ko) => globalThis.__wdLang === 'ko' ? ko : ja
 export function createFacade() {
   const S = Q.tex === 'tex512' ? 1024 : 2048
   const cw = S / 4, ch = S / 4
@@ -93,7 +95,7 @@ export function createFacade() {
     for (const k of glow ? 'ae' : 'a') {
       const c = g[k]
       c.save(); c.scale(1, -1)
-      c.fillStyle = col; c.font = `${font} ${size}px "Hiragino Sans","Noto Sans JP",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'
+      c.fillStyle = col; c.font = `${font} ${size}px "Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'
       if (vertical) [...str].forEach((ch_, i) => c.fillText(ch_, x, -(y - i * size * 1.05)))
       else c.fillText(str, x, -y)
       c.restore()
@@ -140,7 +142,7 @@ export function createFacade() {
     cell(0, 1, UP_W, GF_H)
     wall('plaster', 0, 0, UP_W, GF_H, '#cfc8bc', 220)
     win(0.3, 0.05, 5.4, 3.1, { frame: '#3a3f46', glass: ['#9fb0bd', '#3a4652'], lit: '#6a5638', depth: 0.06 })
-    band(0, 3.45, UP_W, 0.8, '#1f5d8c'); text('クリーニング', 3, 3.85, 0.46, '#ffffff')
+    band(0, 3.45, UP_W, 0.8, '#1f5d8c'); text(KO('クリーニング', '세탁소'), 3, 3.85, 0.46, '#ffffff')
     endCell()
     // 1 シャッター
     cell(1, 1, UP_W, GF_H)
@@ -149,7 +151,7 @@ export function createFacade() {
     wall('iron', 0.3, 0, 5.4, 3.3, '#9aa0a6', 150, '#c4c8cc')
     g.a.restore(); g.n.restore()
     band(0.2, 3.3, 5.6, 0.25, '#7b8086')
-    band(0, 3.6, UP_W, 0.75, '#3b3230'); text('酒 まるや', 3, 3.98, 0.48, '#f2e2b8')
+    band(0, 3.6, UP_W, 0.75, '#3b3230'); text(KO('酒 まるや', '술 마루야'), 3, 3.98, 0.48, '#f2e2b8')
     endCell()
     // 2 ロビー: 石張りとガラスの扉
     cell(2, 1, UP_W, GF_H)
@@ -169,13 +171,13 @@ export function createFacade() {
     cell(0, 2, UP_W, GF_H)
     wall('plaster', 0, 0, UP_W, GF_H, '#eeeeea', 230)
     win(0.25, 0.05, 5.5, 3.0, { frame: '#cfd3d6', glass: ['#c8d6de', '#55636e'], lit: '#e8e0c8', depth: 0.05 })
-    band(0, 3.2, UP_W, 0.22, '#3a8a4a'); band(0, 3.42, UP_W, 0.1, '#e07a2a'); text('まちマート', 3, 3.95, 0.42, '#3a8a4a', { glow: false })
+    band(0, 3.2, UP_W, 0.22, '#3a8a4a'); band(0, 3.42, UP_W, 0.1, '#e07a2a'); text(KO('まちマート', '동네 마트'), 3, 3.95, 0.42, '#3a8a4a', { glow: false })
     endCell()
     // 5 薬局: 緑の看板と白い字
     cell(1, 2, UP_W, GF_H)
     wall('tiles', 0, 0, UP_W, GF_H, '#d8d2c6', 220)
     win(0.4, 0.05, 5.2, 3.0, { frame: '#5c6266', glass: ['#b0c0c8', '#40505a'], lit: '#d8d0b0', depth: 0.06 })
-    band(0, 3.35, UP_W, 0.85, '#1d7a5a'); text('くすり', 3, 3.78, 0.52, '#ffffff')
+    band(0, 3.35, UP_W, 0.85, '#1d7a5a'); text(KO('くすり', '약국'), 3, 3.78, 0.52, '#ffffff')
     endCell()
     // 6 喫茶: 木の扉と小窓、えんじの日よけ
     cell(2, 2, UP_W, GF_H)
@@ -183,7 +185,7 @@ export function createFacade() {
     win(0.4, 0.05, 1.5, 2.6, { frame: '#3b2a1c', glass: ['#7a5a3a', '#2b1c12'], lit: '#8a6232', depth: 0.1 })
     win(2.3, 0.9, 3.3, 1.8, { frame: '#3b2a1c', glass: ['#a59a88', '#3a3228'], lit: '#7a5a30', depth: 0.1 })
     for (let i = 0; i < 6; i++) band(2.2 + i * 0.6, 2.85, 0.6, 0.55, i % 2 ? '#7a1f2a' : '#8f2a34')
-    text('喫茶 ひだまり', 3.9, 3.9, 0.38, '#3b2a1c', { glow: false })
+    text(KO('喫茶 ひだまり', '찻집 햇살'), 3.9, 3.9, 0.38, '#3b2a1c', { glow: false })
     endCell()
     // 7 美容室: 黒い壁と細い白い字
     cell(3, 2, UP_W, GF_H)
@@ -195,17 +197,17 @@ export function createFacade() {
     // ---- 看板（縦看板は 1 x 4、横長の広告は 2 x 1 の比で描く）
     cell(0, 3, 1, 4)
     band(0, 0, 1, 4, '#c8102e'); g.e.fillStyle = '#5a0010'; g.e.fillRect(0, 0, 1, 4)
-    text('ホテル', 0.5, 3.35, 0.62, '#fff4d8', { vertical: true })
+    text(KO('ホテル', '호텔'), 0.5, 3.35, 0.62, '#fff4d8', { vertical: true })
     endCell()
     cell(1, 3, 1, 4)
     band(0, 0, 1, 4, '#13324f'); g.e.fillStyle = '#04101c'; g.e.fillRect(0, 0, 1, 4)
-    text('居酒屋', 0.5, 3.35, 0.62, '#ffd23a', { vertical: true })
+    text(KO('居酒屋', '술집'), 0.5, 3.35, 0.62, '#ffd23a', { vertical: true })
     endCell()
     cell(2, 3, 2, 1, 2)
     band(0, 0, 2, 1, '#111418'); g.e.fillStyle = '#060708'; g.e.fillRect(0, 0, 2, 1)
     band(0.04, 0.06, 1.92, 0.88, '#8a3a1a')
-    text('ワイヤー競技 本日開催', 1, 0.62, 0.15, '#ffffff')
-    text('上空の赤い光に注意', 1, 0.3, 0.15, '#ffd23a')
+    text(KO('ワイヤー競技 本日開催', '와이어 경기 오늘 개최'), 1, 0.62, 0.15, '#ffffff')
+    text(KO('上空の赤い光に注意', '상공의 붉은 빛 주의'), 1, 0.3, 0.15, '#ffd23a')
     endCell()
   }
 

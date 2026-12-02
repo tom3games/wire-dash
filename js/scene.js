@@ -461,7 +461,7 @@ export function buildScene(scene, world) {
       const [ox, oz] = sc.out
       const sx = sc.inA[0] + ox * 4, sz = sc.inA[1] + oz * 4
       const h0 = world.groundAt(sx, sz, 50).h
-      const label = (sc.label || '') + '  近道 SHORTCUT'
+      const label = (sc.label || '') + (globalThis.__wdLang === 'ko' ? '  지름길 SHORTCUT' : '  近道 SHORTCUT')
       const board = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), new THREE.MeshStandardMaterial({ map: textTexture(label.trim(), { bg: '#ff6a1a', fg: '#fff', w: 512, h: 148, font: 'bold 52px sans-serif', stripes: false }), emissive: 0xff6a1a, emissiveIntensity: 0.35, side: THREE.DoubleSide }))
       board.position.set(sx, h0 + 5.2, sz)
       board.rotation.y = Math.atan2(ox, oz)

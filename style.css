@@ -168,3 +168,7 @@ html[lang=en] .logo{font-family:var(--num);font-size:min(14vw,60px);letter-spaci
 @media (max-height:720px) and (orientation:portrait){#title{padding-bottom:max(8px,calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px) + 8px))}}
 @media (max-height:720px) and (orientation:portrait){#title .plate{min-height:46px;padding:4px 12px 4px 8px}#title .courses{gap:5px}}
 @media (max-height:640px) and (orientation:portrait){#title .plate{min-height:40px}#title .plate .pn{width:28px;height:28px;font-size:16px}#title .logo{font-size:min(10vw,38px)}#title .logo-sub{display:none}}
+/* 韓国語: 日本語のフォントにハングルが無いので、韓国語のフォントを先に（2026-12-02） */
+:root:lang(ko){--jp:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+html[lang=ko] .logo{font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif;font-weight:400}
+:lang(ko) body{word-break:keep-all}

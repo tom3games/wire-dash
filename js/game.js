@@ -104,14 +104,29 @@ const T = {
   }
 }
 
-let lang = store.get('wd.lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
+// 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）。韓国語の文は ko.js（日本語を鍵にした辞書）から作る
+if (window.WDKO_FROM) T.ko = window.WDKO_FROM(T.ja, T.en)
+const LANGS = T.ko ? ['ja', 'en', 'ko'] : ['ja', 'en'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+let lang = (() => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), v = store.get('wd.lang'), n = (navigator.language || 'ja').toLowerCase(); return LANGS.includes(q) ? q : LANGS.includes(v) ? v : n.startsWith('ja') ? 'ja' : n.startsWith('ko') && T.ko ? 'ko' : 'en' })()
+globalThis.__wdLang = lang   // 看板（facade.js・scene.js）は開いた時の言語で作る
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('btnLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+function langButton() { document.getElementById('btnLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))) }
+function bindLangMenu(pick) {
+  document.getElementById('btnLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+  const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+}
 const t = k => T[lang][k]
 const touchMode = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 document.body.classList.toggle('is-touch', touchMode)
 function applyLang() {
   document.documentElement.lang = lang
   for (const el of document.querySelectorAll('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v }
-  $('btnTitle').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : 'Title'); $('btnPost').setAttribute('aria-label', t('post'))
+  langButton(); { const a = document.querySelector('a[href="privacy.html"]'); if (a) a.textContent = lang === 'ko' ? '개인정보 처리방침 / Privacy' : 'プライバシー / Privacy' }; if (lang === 'ko' && document.fonts && document.fonts.load) ['900 20px "Black Han Sans"', '700 20px "Gothic A1"'].forEach(f => document.fonts.load(f, '가').catch(() => {}))
+  $('btnTitle').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : lang === 'ko' ? '타이틀로' : 'Title'); $('btnPost').setAttribute('aria-label', t('post'))
   $('howList').innerHTML = t('howItems').map((s, i) => `<li data-n="${i + 1}"><span>${s}</span></li>`).join('')
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
@@ -490,12 +505,12 @@ function showResult() {
     misses: s.misses, missesL: K.misses, timeL: K.time, bestL: K.best, scoreL: K.score, score: man(s.score),
     medals: [[K.medals[0], m.time, m.time ? K[m.time] : K.none], [K.medals[1], m.nomiss ? 'gold' : null, m.nomiss ? 'OK' : '-'], [K.medals[2], m.near ? 'gold' : null, `${s.near}/${MEDAL[course].near}`]],
     stats: [[K.st[0], s.near], [K.st[1], s.nice || 0], [K.st[2], s.turn || 0], [K.st[3], s.kick || 0], [K.st[4], s.dive || 0], [K.st[5], s.crash || 0], [K.st[6], 'x' + s.bestMult]],
-    goldT: MEDAL[course].gold, silverT: MEDAL[course].silver, photo, footer: K.footer, ja
+    goldT: MEDAL[course].gold, silverT: MEDAL[course].silver, photo, footer: K.footer, ja, ko: lang === 'ko'
   }
   drawTicket($('slip'), d)
   sfx('tick', { vol: 0.5 })
-  const ml = m.time ? (ja ? { gold: '金', silver: '銀', bronze: '銅' } : { gold: 'gold', silver: 'silver', bronze: 'bronze' })[m.time] : ''
-  $('btnPost').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('postText')(course, end === 'clear' ? fmt(s.time) : (ja ? '時間切れ' : 'time up'), ml)) + '&url=' + encodeURIComponent(URL_) + '&hashtags=' + encodeURIComponent(ja ? 'ワイヤーダッシュ' : 'WireDash')
+  const ml = m.time ? (ja ? { gold: '金', silver: '銀', bronze: '銅' } : lang === 'ko' ? { gold: '금', silver: '은', bronze: '동' } : { gold: 'gold', silver: 'silver', bronze: 'bronze' })[m.time] : ''
+  $('btnPost').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(t('postText')(course, end === 'clear' ? fmt(s.time) : (ja ? '時間切れ' : lang === 'ko' ? '시간 초과' : 'time up'), ml)) + '&url=' + encodeURIComponent(URL_) + '&hashtags=' + encodeURIComponent(ja ? 'ワイヤーダッシュ' : lang === 'ko' ? '와이어대시' : 'WireDash')
   $('btnNext').classList.toggle('hidden', !(course < 4 && unlocked(course + 1)))
   $('touch').classList.add('hidden')
   for (const f of floats) f.el.remove(); floats.length = 0
@@ -510,7 +525,7 @@ $('btnRetry').onclick = () => { setPause(false); startHeist(course) }
 $('btnTitle').onclick = () => toTitle()
 $('btnHow').onclick = () => { Snd.init(); show('how') }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => show('title')
-$('btnLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('wd.lang', lang); applyLang() }
+bindLangMenu(l => { lang = l; store.set('wd.lang', lang); applyLang() })
 $('btnMute').onclick = () => { Snd.init(); Snd.setMute(!Snd.muted); store.set('wd.mute', Snd.muted ? '1' : '0'); applyLang() }
 $('btnPause').onclick = () => setPause(true)
 $('btnResume').onclick = () => setPause(false)
@@ -671,7 +686,7 @@ function render(dt) {
 }
 
 // ---------------------------------------------------------------- 検証用の窓口
-window.heist = {
+window.heist = { T,
   get mode() { return mode }, log, get hitStop() { return hitStop }, get flashA() { return flashA }, get fovKick() { return fovKick }, get me() { return me }, get H() { return H }, RUN, HZ, PTS, MEDAL, COURSES, world, camera, touchMode, cam, renderer, fx, scene, view,
   start: (c = 1, seed) => startHeist(c, seed), get course() { return course }, get ghost() { return ghost }, bestOf, toTitle, showResult, setLang: l => { lang = l; applyLang() }, get lang() { return lang },
   pointXY: (x, y, z) => { camera.updateMatrixWorld(); _v.set(x, y, z).project(camera); return { x: (_v.x + 1) / 2 * innerWidth, y: (1 - _v.y) / 2 * innerHeight, z: _v.z } },

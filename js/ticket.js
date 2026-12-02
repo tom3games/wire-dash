@@ -1,6 +1,6 @@
 // 結果の紙: 計測器から出てくる記録紙（感熱紙のレシート）。上にゴールの写真、大きいタイム、メダル3つ、技の数。1枚の画像にして保存・SNS に貼れる
 const W = 1080, H = 1350
-const NUM = '"Chakra Petch", "SF Mono", ui-monospace, monospace', JP = '"Zen Kaku Gothic New", "Hiragino Sans", sans-serif'
+const NUM = '"Chakra Petch", "SF Mono", ui-monospace, monospace', JP = '"Zen Kaku Gothic New", "Gothic A1", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif'
 const MC = { gold: ['#f2c230', '#a8780a'], silver: ['#d6dde6', '#7c8794'], bronze: ['#e09a5a', '#8a4e1e'] }
 
 export function drawTicket(cv, d) {
@@ -52,7 +52,7 @@ export function drawTicket(cv, d) {
   })
   x.textAlign = 'left'
   y += 188
-  x.fillStyle = mute; x.font = `700 26px ${JP}`; x.fillText(d.ja ? `金 ${d.goldT}秒以内・銀 ${d.silverT}秒以内・ゴールで銅` : `Gold under ${d.goldT}s · Silver under ${d.silverT}s · Bronze for finishing`, L + 40, y)
+  x.fillStyle = mute; x.font = `700 26px ${JP}`; x.fillText(d.ja ? `金 ${d.goldT}秒以内・銀 ${d.silverT}秒以内・ゴールで銅` : d.ko ? `금 ${d.goldT}초 이내 · 은 ${d.silverT}초 이내 · 골인하면 동` : `Gold under ${d.goldT}s · Silver under ${d.silverT}s · Bronze for finishing`, L + 40, y)
   y += 20; dots(x, L + 40, y, PW - 80); y += 44
   // 技の数（2列）とスコア
   const half = (PW - 80 - 30) / 2
